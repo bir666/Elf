@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ельфійський перекладач</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:32px 16px;font-family:Georgia,"Times New Roman",serif;
+    color:#eaf3e6;background:radial-gradient(circle at 50% 0,#24503d,#0b1a15 70%) fixed #0b1a15}
+  main{max-width:920px;margin:auto}
+  h1{text-align:center;color:#e8d28a;font-weight:normal;font-size:clamp(28px,7vw,44px);margin:0 0 8px}
+  .sub{text-align:center;opacity:.75;margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:#ffffff0d;border:1px solid #e8d28a55;border-radius:16px;padding:16px}
+  label{display:block;color:#e8d28a;margin-bottom:8px;font-size:18px}
+  textarea{width:100%;height:220px;resize:vertical;border:0;border-radius:10px;padding:12px;
+    font:18px/1.5 system-ui,sans-serif;background:#06110dcc;color:#fff}
+  textarea:focus,button:focus-visible{outline:2px solid #e8d28a}
+  .buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0}
+  button{font:16px Georgia,serif;padding:11px 20px;border-radius:999px;cursor:pointer;
+    border:1px solid #e8d28a;background:transparent;color:#e8d28a}
+  button:hover{background:#e8d28a;color:#0b1a15}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}textarea{height:170px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>✦ Ельфійський перекладач ✦</h1>
+  <p class="sub">Забули перемкнути розкладку? Ельфи вас зрозуміють.</p>
+  <div class="grid">
+    <div class="card">
+      <label for="src" id="srcLabel">Ельфійська</label>
+      <textarea id="src" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Ghbdsn? zr cghfdb&amp;"></textarea>
+    </div>
+    <div class="card">
+      <label for="dst" id="dstLabel">Українська</label>
+      <textarea id="dst" readonly placeholder="Привіт, як справи?"></textarea>
+    </div>
+  </div>
+  <div class="buttons">
+    <button id="swap">⇄ Поміняти напрямок</button>
+    <button id="copy">Копіювати переклад</button>
+    <button id="clear">Очистити</button>
+  </div>
+</main>
+<script>
+const EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,./`\\" + 'QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?~|' + "@#$^&";
+const UA = "йцукенгшщзхїфівапролджєячсмитьбю.'ґ"  + "ЙЦУКЕНГШЩЗХЇФІВАПРОЛДЖЄЯЧСМИТЬБЮ,₴Ґ"  + '"№;:?';
+const toUa = {}, toElf = {};
+[...EN].forEach((ch, i) => { toUa[ch] = UA[i]; toElf[UA[i]] = ch; });
+// «розумні» лапки з телефонів та різні апострофи
+Object.assign(toUa, {"‘":"є", "’":"є", "“":"Є", "”":"Є"});
+Object.assign(toElf, {"’":"`", "ʼ":"`"});
+
+const $ = id => document.getElementById(id);
+let reverse = false;
+
+function translate(){
+  const map = reverse ? toElf : toUa;
+  $("dst").value = [...$("src").value].map(c => map[c] ?? c).join("");
+}
+$("src").addEventListener("input", translate);
+
+$("swap").onclick = () => {
+  reverse = !reverse;
+  $("src").value = $("dst").value;
+  $("srcLabel").textContent = reverse ? "Українська" : "Ельфійська";
+  $("dstLabel").textContent = reverse ? "Ельфійська" : "Українська";
+  $("src").placeholder = reverse ? "Привіт, як справи?" : "Ghbdsn? zr cghfdb&";
+  $("dst").placeholder = reverse ? "Ghbdsn? zr cghfdb&" : "Привіт, як справи?";
+  translate();
+};
+$("clear").onclick = () => { $("src").value = ""; translate(); $("src").focus(); };
+$("copy").onclick = async e => {
+  const btn = e.currentTarget;
+  if (!$("dst").value) return;
+  try { await navigator.clipboard.writeText($("dst").value); }
+  catch { $("dst").select(); document.execCommand("copy"); }
+  btn.textContent = "Скопійовано ✓";
+  setTimeout(() => btn.textContent = "Копіювати переклад", 1500);
+};
+</script>
+</body>
+</html>
